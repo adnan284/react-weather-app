@@ -1,0 +1,351 @@
+@import "tailwindcss";
+@plugin "daisyui" { themes: ["dark"]; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════════ */
+:root {
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body:    'Inter',  system-ui, sans-serif;
+
+  /* Surfaces */
+  --s0: #06080f;
+  --s1: #0d1017;
+  --s2: #141820;
+  --s3: #1c2030;
+  --s4: #232840;
+
+  /* Glass */
+  --glass-bg:     rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.10);
+  --glass-hover:  rgba(255,255,255,0.08);
+
+  /* Text */
+  --t0: #ffffff;
+  --t1: #e2e8f4;
+  --t2: #94a3c4;
+  --t3: #5a6480;
+
+  /* Accents */
+  --sky:    #38bdf8;
+  --blue:   #60a5fa;
+  --indigo: #818cf8;
+  --violet: #a78bfa;
+  --amber:  #fbbf24;
+  --orange: #fb923c;
+  --red:    #f87171;
+  --green:  #4ade80;
+  --teal:   #2dd4bf;
+
+  /* Weather theme (default: clear day) */
+  --wx-from: #0f2854;
+  --wx-via:  #1a4a8a;
+  --wx-to:   #2563eb;
+  --wx-accent: #38bdf8;
+  --wx-text: #e0f2fe;
+
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow-glass: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-hover: 0 16px 48px rgba(0,0,0,0.55);
+}
+
+/* ═══════════════════════════════════════════════
+   WEATHER THEMES — applied to .wx-theme wrapper
+════════════════════════════════════════════════ */
+
+/* Clear / Sunny day */
+.wx-clear    { --wx-from:#0f2854; --wx-via:#1a4a8a; --wx-to:#2563eb; --wx-accent:#fbbf24; --wx-text:#e0f2fe; }
+/* Cloudy */
+.wx-clouds   { --wx-from:#1e2332; --wx-via:#2d3449; --wx-to:#3d4a65; --wx-accent:#94a3c4; --wx-text:#dde6f5; }
+/* Rain */
+.wx-rain     { --wx-from:#0d1a2e; --wx-via:#112340; --wx-to:#1a3055; --wx-accent:#60a5fa; --wx-text:#bfdbfe; }
+/* Thunderstorm */
+.wx-storm    { --wx-from:#0a0b10; --wx-via:#12141f; --wx-to:#1a1d30; --wx-accent:#818cf8; --wx-text:#c7d2fe; }
+/* Snow */
+.wx-snow     { --wx-from:#1a2540; --wx-via:#223060; --wx-to:#2a3d7a; --wx-accent:#bae6fd; --wx-text:#f0f9ff; }
+/* Mist/Fog */
+.wx-mist     { --wx-from:#1e2535; --wx-via:#2a3348; --wx-to:#36425c; --wx-accent:#94a3b8; --wx-text:#e2e8f0; }
+/* Night */
+.wx-night    { --wx-from:#020308; --wx-via:#06091a; --wx-to:#0d1033; --wx-accent:#a78bfa; --wx-text:#e9d5ff; }
+/* Hot/Haze */
+.wx-haze     { --wx-from:#1c0d00; --wx-via:#2d1500; --wx-to:#3d2000; --wx-accent:#fb923c; --wx-text:#fed7aa; }
+
+/* ═══════════════════════════════════════════════
+   BASE RESET
+════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--s0);
+  color: var(--t1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+#root { min-height: 100svh; display: flex; flex-direction: column; }
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+/* Hide horizontal scrollbar on forecast strip */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ═══════════════════════════════════════════════
+   GLASSMORPHISM CARDS
+════════════════════════════════════════════════ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-glass);
+}
+.glass-sm {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.glass:hover { box-shadow: var(--shadow-hover); }
+
+/* ═══════════════════════════════════════════════
+   HERO GRADIENT BACKGROUND
+════════════════════════════════════════════════ */
+.wx-bg {
+  background: linear-gradient(160deg, var(--wx-from) 0%, var(--wx-via) 50%, var(--wx-to) 100%);
+  position: relative;
+  overflow: hidden;
+}
+.wx-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(255,255,255,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,255,255,0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE BACKGROUND
+════════════════════════════════════════════════ */
+.wx-page-bg {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(37,99,235,0.18) 0%, transparent 70%),
+    linear-gradient(180deg, var(--s0) 0%, var(--s0) 100%);
+  min-height: 100svh;
+}
+
+/* ═══════════════════════════════════════════════
+   WEATHER METRIC CARDS
+════════════════════════════════════════════════ */
+.metric-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  cursor: default;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  border-color: rgba(255,255,255,0.18);
+  background: var(--glass-hover);
+}
+
+/* ═══════════════════════════════════════════════
+   FORECAST CARDS
+════════════════════════════════════════════════ */
+.forecast-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.forecast-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.2);
+  background: var(--glass-hover);
+}
+.forecast-card.active {
+  border-color: var(--wx-accent);
+  background: rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 1px var(--wx-accent), 0 8px 24px rgba(0,0,0,0.3);
+}
+
+/* ═══════════════════════════════════════════════
+   SEARCH BAR
+════════════════════════════════════════════════ */
+.wx-search {
+  position: relative;
+  width: 100%;
+}
+.wx-search input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 99px;
+  padding: 14px 56px 14px 50px;
+  color: var(--t0);
+  font-size: 15px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(12px);
+}
+.wx-search input::placeholder { color: var(--t3); }
+.wx-search input:focus {
+  border-color: rgba(56,189,248,0.5);
+  background: rgba(255,255,255,0.09);
+  box-shadow: 0 0 0 4px rgba(56,189,248,0.12), 0 8px 24px rgba(0,0,0,0.3);
+}
+.wx-search-icon {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  color: var(--t3); pointer-events: none; transition: color 0.2s;
+}
+.wx-search input:focus + .wx-search-icon,
+.wx-search:focus-within .wx-search-icon { color: var(--sky); }
+
+/* ═══════════════════════════════════════════════
+   TEMPERATURE PROGRESS BAR
+════════════════════════════════════════════════ */
+.temp-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.temp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky), var(--amber));
+  border-radius: 99px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS RING (for metrics)
+════════════════════════════════════════════════ */
+.progress-ring { transform: rotate(-90deg); }
+.progress-ring-circle {
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════════
+   SKELETON SHIMMER
+════════════════════════════════════════════════ */
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 1600px 100%;
+  animation: shimmer 1.8s infinite linear;
+  border-radius: 10px;
+}
+
+/* ═══════════════════════════════════════════════
+   FADE / SLIDE ANIMATIONS
+════════════════════════════════════════════════ */
+@keyframes fadeIn      { from{opacity:0}                     to{opacity:1} }
+@keyframes slideUp     { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideDown   { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideRight  { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+@keyframes scaleIn     { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+@keyframes pulse-glow  { 0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,0.4)} 50%{box-shadow:0 0 0 8px rgba(56,189,248,0)} }
+
+.anim-fade    { animation: fadeIn  0.5s ease forwards; }
+.anim-up      { animation: slideUp 0.5s ease forwards; }
+.anim-down    { animation: slideDown 0.4s ease forwards; }
+.anim-right   { animation: slideRight 0.4s ease forwards; }
+.anim-scale   { animation: scaleIn 0.45s ease forwards; }
+
+.d0  { animation-delay: 0ms; }
+.d1  { animation-delay: 60ms; }
+.d2  { animation-delay: 120ms; }
+.d3  { animation-delay: 180ms; }
+.d4  { animation-delay: 240ms; }
+.d5  { animation-delay: 300ms; }
+.d6  { animation-delay: 360ms; }
+.d7  { animation-delay: 420ms; }
+.d8  { animation-delay: 480ms; }
+.d9  { animation-delay: 540ms; }
+.d10 { animation-delay: 600ms; }
+
+/* Initial opacity 0 for animated elements */
+.anim-up, .anim-fade, .anim-scale, .anim-right { opacity: 0; }
+
+/* ═══════════════════════════════════════════════
+   FLOATING WEATHER ELEMENTS
+════════════════════════════════════════════════ */
+@keyframes float-slow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes float-med  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}  }
+@keyframes spin-slow  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes rain-drop  { 0%{transform:translateY(-100%);opacity:0} 10%{opacity:1} 100%{transform:translateY(100vh);opacity:0} }
+@keyframes star-twinkle { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+
+.float-slow { animation: float-slow 6s ease-in-out infinite; }
+.float-med  { animation: float-med  4s ease-in-out infinite; }
+.spin-slow  { animation: spin-slow 12s linear infinite; }
+
+/* ═══════════════════════════════════════════════
+   GLOW EFFECTS
+════════════════════════════════════════════════ */
+.glow-sky    { box-shadow: 0 0 32px rgba(56,189,248,0.2);  }
+.glow-amber  { box-shadow: 0 0 32px rgba(251,191,36,0.2);  }
+.glow-violet { box-shadow: 0 0 32px rgba(167,139,250,0.2); }
+
+/* ═══════════════════════════════════════════════
+   DIVIDER
+════════════════════════════════════════════════ */
+.hairline { border-color: rgba(255,255,255,0.07); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE GRID HELPERS
+════════════════════════════════════════════════ */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 480px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px){ .metrics-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) { .daily-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px){ .daily-grid { grid-template-columns: repeat(1, 1fr); } }
+
+/* ═══════════════════════════════════════════════
+   SELECTION
+════════════════════════════════════════════════ */
+::selection { background: rgba(56,189,248,0.2); color: #fff; }
+
+/* ═══════════════════════════════════════════════
+   FOCUS VISIBLE
+════════════════════════════════════════════════ */
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
